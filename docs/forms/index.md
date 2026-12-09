@@ -50,6 +50,12 @@ The runtime coordinates these directives as a single form lifecycle:
 
 Field values are normally managed through component state and `@bind`. Validation state is maintained by the form controller and exposed reactively through `ud.forms`.
 
+## Component-Backed Fields
+
+Native controls join Forms through `@validate`. Custom controls rendered by a component can join the same controller through the `registerFormField()` adapter API. The adapter exposes the component value, controller updates, validation, focus events, and cleanup to the form runtime.
+
+See **[Registering Component-Backed Fields](./register-form-field.md)** for the adapter contract and a component example.
+
 ## The Form Controller
 
 Declaring a form with `@form` creates a reactive form controller:
