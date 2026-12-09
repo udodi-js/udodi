@@ -369,7 +369,7 @@ The benchmark performs 10 warmup mount/unmount cycles, then records 50 measured 
 
 | Framework | Version | Operations | Warmup | Mean | Median | Min | Max | Std Dev | P95 | P99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Udodi | 1.1.7 | 1 mount of 1,000 rows | 10 iterations | 21.15 ms | 19.05 ms | 17.60 ms | 64.20 ms | 6.62 ms | 25.79 ms | 45.63 ms |
+| Udodi | 1.2.0 | 1 mount of 1,000 rows | 10 iterations | 21.15 ms | 19.05 ms | 17.60 ms | 64.20 ms | 6.62 ms | 25.79 ms | 45.63 ms |
 
 ![Mount benchmark](./assets/mount.svg)
 
@@ -394,7 +394,7 @@ The benchmark performs 10 warmup updates, then records 1,000 measured single-upd
 
 | Framework | Version | Operations | Warmup | Mean | Median | Min | Max | Std Dev | P95 | P99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Udodi | 1.1.7 | 1 update per sample | 10 iterations | 0.12 ms | 0.10 ms | 0.00 ms | 1.80 ms | 0.09 ms | 0.20 ms | 0.30 ms |
+| Udodi | 1.2.0 | 1 update per sample | 10 iterations | 0.12 ms | 0.10 ms | 0.00 ms | 1.80 ms | 0.09 ms | 0.20 ms | 0.30 ms |
 
 ![Single update benchmark](./assets/update-single.svg)
 
@@ -425,7 +425,7 @@ Warmup batches are excluded from the reported timing statistics. Therefore, the 
 
 | Framework | Version | Operations | Warmup | Mean | Median | Min | Max | Std Dev | P95 | P99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Udodi | 1.1.7 | 100 updates per sample | 10 iterations | 9.85 ms | 9.80 ms | 9.60 ms | 11.10 ms | 0.21 ms | 10.20 ms | 10.51 ms |
+| Udodi | 1.2.0 | 100 updates per sample | 10 iterations | 9.85 ms | 9.80 ms | 9.60 ms | 11.10 ms | 0.21 ms | 10.20 ms | 10.51 ms |
 
 ![Batched update benchmark](./assets/update-batched.svg)
 
@@ -666,7 +666,7 @@ The cold benchmark measures component-scoped style processing under fresh or fir
 
 | Framework | Version | Operations | Warmup | Mean | Median | Min | Max | Std Dev | P95 | P99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Udodi | 1.1.7 | 1 scoped mount per sample | 0 iterations | 289.63 ms | 289.35 ms | 280.80 ms | 309.50 ms | 6.21 ms | 299.95 ms | 307.50 ms |
+| Udodi | 1.2.0 | 1 scoped mount per sample | 0 iterations | 289.63 ms | 289.35 ms | 280.80 ms | 309.50 ms | 6.21 ms | 299.95 ms | 307.50 ms |
 
 #### Warm
 
@@ -674,7 +674,7 @@ The warm benchmark measures the same general path after relevant initialization 
 
 | Framework | Version | Operations | Warmup | Mean | Median | Min | Max | Std Dev | P95 | P99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Udodi | 1.1.7 | 1 scoped mount per sample | 1 iterations | 9.38 ms | 8.55 ms | 4.40 ms | 16.80 ms | 3.92 ms | 16.11 ms | 16.63 ms |
+| Udodi | 1.2.0 | 1 scoped mount per sample | 1 iterations | 9.38 ms | 8.55 ms | 4.40 ms | 16.80 ms | 3.92 ms | 16.11 ms | 16.63 ms |
 
 ![CSS scope benchmark](./assets/css-scope.svg)
 
@@ -962,6 +962,6 @@ That is the purpose of publishing the methodology and raw measurements.
 
 ## Version
 
-Results on this page were generated for **Udodi 1.1.7** unless otherwise noted in an individual result table.
+Results on this page were generated for **Udodi 1.2.0** unless otherwise noted in an individual result table.
 
 *Last generated: 2026-11-08 15:49:12.830 UTC*

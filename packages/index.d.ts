@@ -490,6 +490,73 @@ export interface ReactiveBinding<T> {
  */
 export function bindProp<T>(getter: () => T): ReactiveBinding<T>;
 
+/** Origin of a programmatic update issued by a form controller. */
+export type FormFieldUpdateSource = "controller" | "reset";
+
+/** Controller interface used by a component-backed field adapter. */
+export interface FormFieldController {
+	registerField(
+		element: HTMLElement,
+		adapter: FormFieldAdapter,
+		context: ComponentContext,
+	): () => void;
+}
+
+/** Values supplied to a custom field validator for one validation run. */
+export interface FormFieldValidationContext {
+	/** Trigger that caused the validation run. */
+	trigger: "live" | "lazy" | "submit";
+	/** Focusable element associated with the registered field. */
+	element: HTMLElement;
+	/** Event that caused validation, when validation came from an event. */
+	event?: Event;
+	/** Aborted when a newer validation run supersedes this one. */
+	signal: AbortSignal;
+}
+
+/** Adapter used to expose a component-backed control as one Forms field. */
+export interface FormFieldAdapter<T = any> {
+	/** Stable name used by `getValue`, `setValue`, and validation errors. */
+	name: string;
+	/** Resolves the parent controller after its `@form` directive is bound. */
+	getController?: () => FormFieldController | undefined;
+	/** Supplies a controller when it is already available. */
+	controller?: FormFieldController;
+	/** Returns the field's current authoritative value. */
+	getValue(): T;
+	/** Applies controller writes and resets to the component. */
+	setValue(value: T, meta: { source: FormFieldUpdateSource }): void;
+	/** Validates the current value for one of the configured triggers. */
+	validate(
+		value: T,
+		context: FormFieldValidationContext,
+	): boolean | string | Promise<boolean | string>;
+	/** Element to focus after failed submit validation. */
+	focusTarget?: HTMLElement;
+	/** Element that receives value and composite focus/blur events. */
+	eventTarget?: HTMLElement;
+	/** Event name emitted after a committed value change. Defaults to `input`. */
+	eventName?: string;
+	/** Space-separated validation triggers. Defaults to `live`. */
+	trigger?: "live" | "lazy" | "submit" | "live lazy" | string;
+}
+
+/**
+ * Register a component-backed control with its nearest `<form @form>`.
+ * Registration completes in a microtask after component mounting, allowing
+ * the containing component to bind its form directive first. Add a hidden
+ * successful input separately when the field must appear in FormData.
+ *
+ * Programmatic controller updates call `setValue` with a source marker and
+ * dispatch the configured event. Resets call `setValue` with source `reset`
+ * and dispatch `ud:form-sync` on `eventTarget`.
+ */
+export function registerFormField<T = any>(
+	element: HTMLElement,
+	adapter: FormFieldAdapter<T>,
+	context: ComponentContext,
+): () => void;
+
 /* ================================================================== */
 /* Store                                                              */
 /* ================================================================== */

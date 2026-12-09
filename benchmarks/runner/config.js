@@ -3,7 +3,7 @@ export const benchmarkConfig = {
     frameworks: {
         udodi: {
             displayName: "Udodi",
-            version: "1.1.7",
+            version: "1.2.0",
             benchmarks: [
                 { name: "mount", path: "mount", runs: 1 },
                 { name: "update-single", path: "update-single", runs: 1 },

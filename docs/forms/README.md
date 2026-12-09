@@ -36,6 +36,7 @@ These directives work together rather than operating independently. `@form` esta
 | **[Forms Overview](./index.md)**                                | Understand the form system, its architecture, and how forms, fields, validation, and submission fit together.       |
 | **[Creating a Form](./creating.md)**                               | Register a form with `@form` and configure its validation strategy.                                                 |
 | **[Working with Fields](./fields.md)**                             | Learn about field registration, names, field state, and the form controller's field API.                            |
+| **[Component-Backed Fields](./register-form-field.md)**            | Connect custom component controls to a form controller with `registerFormField()`.                                   |
 | **[Validation](./validation.md)**                                  | Define field validators, use built-in validation patterns, create custom validators, and access validation context. |
 | **[Sequential and Parallel Validation](./sequential-parallel.md)** | Understand validation execution order, early exit, concurrency, and when to use each strategy.                      |
 | **[Form Submission](./submission.md)**                             | Handle `@submit`, access submitted values, and work with the submission lifecycle.                                  |
