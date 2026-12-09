@@ -34,6 +34,8 @@ A control participates in the form system when it is a validated control inside 
 </form>
 ```
 
+For a custom component control that does not expose a native input to `@validate`, use [`registerFormField()`](./register-form-field.md) to adapt its value, validation, focus events, and updates to the form controller.
+
 The control is registered as a field because:
 
 * It has `@validate`.

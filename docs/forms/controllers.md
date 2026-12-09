@@ -1176,6 +1176,10 @@ controller.setValue(
 );
 ```
 
+## Component-Backed Fields
+
+The controller can also manage controls implemented as components. The component must register an adapter with `registerFormField()` so the controller can read and write its value, validate it, and clean up its field state. See [Registering Component-Backed Fields](./register-form-field.md).
+
 ## API Summary
 
 | API | Purpose |

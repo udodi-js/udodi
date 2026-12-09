@@ -1626,6 +1626,40 @@ function processAttrDirective(nodes, vm, context, scope) {
 const formValidators = new WeakMap();
 
 /**
+ * @typedef {Object} FormFieldAdapter
+ * @property {string} name Stable field name used by the form controller.
+ * @property {() => { registerField: Function }|undefined} [getController]
+ * Lazily resolves the parent form controller.
+ * @property {{ registerField: Function }} [controller] Existing form controller.
+ * @property {() => unknown} getValue Reads the current component value.
+ * @property {(value: unknown, meta: { source: "controller"|"reset" }) => void} setValue
+ * Applies a controller write or reset to the component.
+ * @property {(value: unknown, context: Object) => boolean|string|Promise<boolean|string>} validate
+ * Validates the current field value.
+ * @property {HTMLElement} [focusTarget] Element focused when validation fails.
+ * @property {HTMLElement} [eventTarget] Element receiving field events.
+ * @property {string} [eventName="input"] Event used to track committed values.
+ * @property {string} [trigger="live"] Space-separated validation triggers.
+ */
+/** @type {WeakMap<HTMLElement, FormFieldAdapter>} */
+const formFieldAdapters = new WeakMap();
+
+/**
+ * Reads a registered field's value, delegating component-backed controls to
+ * their adapter and preserving native checkbox/radio value semantics.
+ *
+ * @param {HTMLElement} element
+ * @returns {unknown}
+ */
+function readFormFieldValue(element) {
+	const adapter = formFieldAdapters.get(element);
+	if (adapter) return adapter.getValue();
+	if (element.type === "checkbox") return element.checked;
+	if (element.type === "radio") return element.checked ? element.value : null;
+	return element.value;
+}
+
+/**
  * Recalculates the validity of a form entry from its current
  * error collection.
  *
@@ -2777,13 +2811,7 @@ function processFormDirective(nodes, vm, context, scope) {
 				registered: new WeakSet(),
             };
 
-            const getFieldValue = (field) => {
-                const type = field.type;
-
-                if (type === "checkbox") return field.checked;
-                if (type === "radio") return field.checked ? field.value : null;
-                return field.value;
-            };
+            const getFieldValue = readFormFieldValue;
 
             const getFieldStates = (name) => {
                 const value = entry.fieldsByName[name];
@@ -2870,7 +2898,37 @@ function processFormDirective(nodes, vm, context, scope) {
 					field.touched = false;
 					field.dirty = false;
 					field.validating = false;
-					field.initialValue = getFieldValue(field.element);
+					const adapter = formFieldAdapters.get(field.element);
+
+					if (adapter) {
+						adapter.setValue(field.initialValue, { source: "reset" });
+						const eventTarget = field.eventTarget || field.element;
+						eventTarget.dispatchEvent(
+							new CustomEvent("ud:form-sync", {
+								detail: {
+									name: field.name,
+									value: field.initialValue,
+									source: "reset",
+								},
+							}),
+						);
+
+					} else if (field.element.tagName === "BUTTON") {
+						field.element.value = field.initialValue ?? "";
+						field.element.dispatchEvent(
+							new CustomEvent("ud:form-sync", {
+								bubbles: false,
+								detail: {
+									name: field.name,
+									value: field.initialValue,
+									source: "reset",
+								},
+							}),
+						);
+
+					} else {
+						field.initialValue = getFieldValue(field.element);
+					}
 				}
 
 				entry.wasReset = true;
@@ -2882,9 +2940,11 @@ function processFormDirective(nodes, vm, context, scope) {
                 if (states.length === 0) {
                     return undefined;
                 }
+
                 if (states.length === 1) {
                     return normalizeField(states[0]);
                 }
+				
                 return states.map(normalizeField);
             };
 
@@ -2893,7 +2953,7 @@ function processFormDirective(nodes, vm, context, scope) {
 				if (states.length === 0) {
 					return undefined;
 				}
-				return states[0].value;
+				return getFieldValue(states[0].element);
 			};
 
 			/**
@@ -2972,8 +3032,11 @@ function processFormDirective(nodes, vm, context, scope) {
                     const fieldState = states[k];
                     const input = fieldState.element;
                     const type = input.type;
+					const adapter = formFieldAdapters.get(input);
 
-                    if (type === "checkbox") {
+					if (adapter) {
+						adapter.setValue(value, { source: "controller" });
+					} else if (type === "checkbox") {
                         if (Array.isArray(value)) {
                             input.checked = value.includes(input.value);
 
@@ -2992,7 +3055,12 @@ function processFormDirective(nodes, vm, context, scope) {
                     }
 
                     const eventName = getFieldEventName(input);
-                    input.dispatchEvent(new Event(eventName, { bubbles: true }));
+					input.dispatchEvent(
+						new CustomEvent(eventName, {
+							bubbles: true,
+							detail: { source: "controller" },
+						}),
+					);
                 }
 
                 recalculateControllerState();
@@ -3009,14 +3077,42 @@ function processFormDirective(nodes, vm, context, scope) {
                     const fieldState = states[k];
                     const input = fieldState.element;
                     const type = input.type;
+					const adapter = formFieldAdapters.get(input);
 
-                    if (clearField) {
+					if (clearField && adapter) {
+						adapter.setValue("", { source: "reset" });
+					} else if (clearField) {
                         if (type === "checkbox" || type === "radio") {
                             input.checked = false;
                         } else {
                             input.value = "";
                         }
                     }
+
+					if (adapter) {
+						const eventTarget = fieldState.eventTarget || input;
+						eventTarget.dispatchEvent(
+							new CustomEvent("ud:form-sync", {
+								detail: {
+									name: fieldState.name,
+									value: getFieldValue(input),
+									source: "reset",
+								},
+							}),
+						);
+
+					} else if (input.tagName === "BUTTON") {
+						input.dispatchEvent(
+							new CustomEvent("ud:form-sync", {
+								bubbles: false,
+								detail: {
+									name: fieldState.name,
+									value: getFieldValue(input),
+									source: "reset",
+								},
+							}),
+						);
+					}
 
                     fieldState.touched = false;
                     fieldState.dirty = false;
@@ -3028,6 +3124,17 @@ function processFormDirective(nodes, vm, context, scope) {
 
 				return true;
             };
+
+			/**
+			 * Registers a component-backed field directly with this form entry.
+			 *
+			 * @param {HTMLElement} element
+			 * @param {FormFieldAdapter} adapter
+			 * @param {Object} fieldContext
+			 * @returns {() => void} Field unregistration callback.
+			 */
+			entry.controller.registerField = (element, adapter, fieldContext) =>
+				registerFormFieldForEntry(element, adapter, fieldContext, entry, false);
 
             forms[key] = entry.controller;
             formValidators.set(elem, entry);
@@ -3048,6 +3155,279 @@ function processFormDirective(nodes, vm, context, scope) {
 			);
         }
     }
+}
+
+/**
+ * Registers a component-backed control with the nearest Udodi form.
+ * Registration is deferred until the current mount turn completes so a
+ * containing component can finish binding its `@form` directive first.
+ *
+ * @param {HTMLElement} element Stable, focusable field element.
+ * @param {FormFieldAdapter} adapter Value, validation, event, and focus adapters.
+ * @param {Object} context Component context used to update reactive form state.
+ * @returns {() => void} Synchronous cleanup callback.
+ * @throws {TypeError} If the element or required adapter methods are invalid.
+ * @throws {Error} If the adapter declares an unsupported validation trigger.
+ */
+export function registerFormField(element, adapter, context) {
+	return registerFormFieldForEntry(element, adapter, context, null, true);
+}
+
+/**
+ * Registers a custom field with an already resolved form entry or resolves its
+ * controller after the current component mount turn.
+ *
+ * @param {HTMLElement} element
+ * @param {FormFieldAdapter} adapter
+ * @param {Object} context
+ * @param {FormValidationState|null} entryOverride
+ * @param {boolean} registerCleanup
+ * @returns {() => void}
+ */
+function registerFormFieldForEntry(
+	element,
+	adapter,
+	context,
+	entryOverride,
+	registerCleanup,
+) {
+	if (!(element instanceof HTMLElement)) {
+		throw new TypeError("registerFormField requires an HTMLElement.");
+	}
+	if (!adapter || typeof adapter.name !== "string" || !adapter.name.trim()) {
+		throw new TypeError("A non-empty field name is required.");
+	}
+	if (
+		typeof adapter.getValue !== "function" ||
+		typeof adapter.setValue !== "function"
+	) {
+		throw new TypeError("Custom fields require getValue() and setValue().");
+	}
+	if (typeof adapter.validate !== "function") {
+		throw new TypeError("Custom fields require validate().");
+	}
+
+	const triggerTokens = typeof adapter.trigger === "string"
+		? adapter.trigger.trim().split(/\s+/).filter(Boolean)
+		: ["live"];
+	
+	for (const token of triggerTokens) {
+		if (!["live", "lazy", "submit"].includes(token)) {
+			throw new Error(`Unknown custom field trigger "${token}".`);
+		}
+	}
+
+	let cancelled = false;
+	let disposeRegistered = null;
+
+	const cleanup = () => {
+		if (cancelled) return;
+		cancelled = true;
+		const dispose = disposeRegistered;
+		disposeRegistered = null;
+		dispose?.();
+	};
+
+	if (registerCleanup) context?.cleanup?.(cleanup);
+
+	/** Adds this adapter to the resolved form entry and installs its listeners. */
+	const register = (entry) => {
+		if (cancelled) return;
+
+		const contextOwner = resolveContextOwner(context, "ud");
+		const name = adapter.name.trim();
+		const focusTarget = adapter.focusTarget || element;
+		const eventTarget = adapter.eventTarget || element;
+		const eventName = adapter.eventName || "input";
+		const state = {
+			element: focusTarget,
+			eventTarget,
+			name,
+			validating: false,
+			touched: false,
+			dirty: false,
+			initialValue: adapter.getValue(),
+			validationId: 0,
+			validationController: null,
+		};
+
+		formFieldAdapters.set(focusTarget, adapter);
+		entry.fields.push(state);
+
+		const existing = entry.fieldsByName[name];
+		if (existing === undefined) {
+			entry.fieldsByName[name] = state;
+		} else if (Array.isArray(existing)) {
+			existing.push(state);
+		} else {
+			entry.fieldsByName[name] = [existing, state];
+		}
+
+		if (!(name in entry.controller.errors)) {
+			entry.controller.errors[name] = "";
+		}
+
+		const updateFormState = () => {
+			entry.controller.touched = entry.fields.some((field) => field.touched);
+			entry.controller.dirty = entry.fields.some((field) => field.dirty);
+			touch(contextOwner, "ud");
+		};
+
+		/** Runs one abortable validation and updates the named form error. */
+		const validate = async (trigger, event) => {
+			const validationId = ++state.validationId;
+			state.validationController?.abort();
+			const controller = new AbortController();
+			state.validationController = controller;
+			state.validating = true;
+			entry.pendingValidations++;
+			entry.controller.validating = true;
+
+			touch(contextOwner, "ud");
+
+			try {
+				const result = await adapter.validate(adapter.getValue(), {
+					trigger,
+					element: focusTarget,
+					event,
+					signal: controller.signal,
+				});
+
+				if (validationId !== state.validationId) return false;
+
+				let error = "";
+				if (result !== true) {
+					error =
+						typeof result === "string" && result.trim()
+							? result.trim()
+							: "Validation failed";
+				}
+
+				entry.controller.setError(name, error);
+				return error === "";
+
+			} catch (error) {
+				if (
+					error?.name !== "AbortError" &&
+					validationId === state.validationId
+				) {
+					entry.controller.setError(name, "Validation failed");
+				}
+
+				return false;
+
+			} finally {
+				if (validationId === state.validationId) {
+					state.validating = false;
+				}
+
+				entry.pendingValidations = Math.max(0, entry.pendingValidations - 1);
+				entry.controller.validating = entry.pendingValidations > 0;
+
+				touch(contextOwner, "ud");
+			}
+		};
+
+		const onFocus = () => {
+			if (state.touched) return;
+			state.touched = true;
+			updateFormState();
+		};
+
+		const onValue = (event) => {
+			const value = adapter.getValue();
+			state.dirty = !Object.is(value, state.initialValue);
+			updateFormState();
+			if (triggerTokens.includes("live")) {
+				void validate("live", event);
+			}
+		};
+
+		const onBlur = (event) => {
+			if (triggerTokens.includes("lazy")) {
+				void validate("lazy", event);
+			}
+		};
+
+		focusTarget.addEventListener("focus", onFocus);
+		eventTarget.addEventListener("ud:form-focus", onFocus);
+		eventTarget.addEventListener(eventName, onValue);
+		eventTarget.addEventListener("ud:form-blur", onBlur);
+
+		if (triggerTokens.includes("submit")) {
+			entry.validators.push({
+				element: focusTarget,
+				validate: (trigger, event) => validate(trigger, event),
+			});
+		}
+
+		disposeRegistered = () => {
+			state.validationId++;
+			state.validationController?.abort();
+			focusTarget.removeEventListener("focus", onFocus);
+			eventTarget.removeEventListener("ud:form-focus", onFocus);
+			eventTarget.removeEventListener(eventName, onValue);
+			eventTarget.removeEventListener("ud:form-blur", onBlur);
+			entry.validators = entry.validators.filter(
+				(item) => item.element !== focusTarget,
+			);
+			entry.fields = entry.fields.filter((field) => field !== state);
+
+			const fields = entry.fieldsByName[name];
+			if (Array.isArray(fields)) {
+				const remaining = fields.filter((field) => field !== state);
+
+				if (remaining.length === 0) {
+					delete entry.fieldsByName[name];
+				} else {
+					entry.fieldsByName[name] = remaining.length === 1 ? remaining[0] : remaining;
+				}
+
+			} else if (fields === state) {
+				delete entry.fieldsByName[name];
+			}
+
+			if (entry.fieldsByName[name] === undefined) {
+				delete entry.controller.errors[name];
+			}
+
+			formFieldAdapters.delete(focusTarget);
+
+			// Recalculate form validity after field removal
+			entry.controller.valid = Object.values(entry.controller.errors).every(
+				(error) => error === "",
+			);
+
+			updateFormState();
+		};
+	};
+
+	if (entryOverride) {
+		register(entryOverride);
+
+	} else {
+		queueMicrotask(() => {
+			if (cancelled) return;
+
+			const controller =
+				typeof adapter.getController === "function"
+					? adapter.getController()
+					: adapter.controller;
+			
+			if (!controller) return;
+
+			if (typeof controller.registerField !== "function") {
+				console.warn(
+					"[registerFormField] A bound form controller was not provided.",
+				);
+				return;
+			}
+
+			disposeRegistered = controller.registerField(element, adapter, context);
+		});
+	}
+
+	return cleanup;
 }
 
 /**

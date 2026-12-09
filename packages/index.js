@@ -1,4 +1,5 @@
 export { createComponent } from "./runtime/createComponent.js";
+export { registerFormField } from "./runtime/bindDOM.js";
 export { html } from "./runtime/html.js";
 export { css } from "./runtime/css.js";
 export { render } from "./runtime/render.js";

@@ -93,6 +93,7 @@ The form system supports both synchronous and asynchronous validation, with flex
 * [Forms Overview](./forms/index.md)
 * [Creating a Form](./forms/creating.md)
 * [Working with Fields](./forms/fields.md)
+* [Component-Backed Fields](./forms/register-form-field.md)
 * [Validation](./forms/validation.md)
 * [Sequential and Parallel Validation](./forms/sequential-parallel.md)
 * [Form Submission](./forms/submission.md)
