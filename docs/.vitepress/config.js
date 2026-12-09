@@ -355,6 +355,7 @@ export default defineConfig({
 					{ text: "Overview", link: "/forms/" },
 					{ text: "Creating a Form", link: "/forms/creating" },
 					{ text: "Fields", link: "/forms/fields" },
+					{ text: "Component-Backed Fields", link: "/forms/register-form-field" },
 					{ text: "Validation", link: "/forms/validation" },
 					{
 						text: "Sequential and Parallel Validation",
