@@ -514,6 +514,37 @@
 	stroke-linejoin: round;
 }
 
+/* ========== Udodi Select showcase ========== */
+.select-showcase {
+	display: grid;
+	grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+	align-items: center;
+	gap: 40px;
+}
+
+.select-details {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.select-code {
+	min-height: 360px;
+}
+
+@media (max-width: 960px) {
+	.select-showcase {
+		grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+		gap: 28px;
+	}
+}
+
+@media (max-width: 640px) {
+	.select-showcase {
+		grid-template-columns: 1fr;
+		gap: 24px;
+	}
+}
 /* ========== Journey cards ========== */
 .journey-grid {
 	display: grid;

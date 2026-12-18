@@ -182,6 +182,26 @@ The Overlay system is part of Udodi's core runtime and is designed to handle com
 
 ---
 
+### Udodi Select
+
+Udodi Select is an accessible single- and multiple-selection component for Udodi applications. It supports searchable options, Udodi Forms validation, native `FormData`, and anchored popups while leaving styling to your application.
+
+**Guides**
+
+* [Udodi Select Overview](./udodi-select/index.md)
+* [Getting Started](./udodi-select/getting-started.md)
+* [Options and Values](./udodi-select/options-and-values.md)
+* [Udodi Forms](./udodi-select/forms.md)
+* [Popup Placement](./udodi-select/popup-placement.md)
+* [Styling](./udodi-select/styling.md)
+* [Accessibility and Keyboard](./udodi-select/accessibility.md)
+* [API Reference](./udodi-select/api.md)
+* [Troubleshooting](./udodi-select/troubleshooting.md)
+
+**Start here → [Udodi Select](./udodi-select/index.md)**
+
+---
+
 ### Reactivity
 
 Udodi's component, template, store, and query systems are built on a fine-grained
@@ -265,6 +285,7 @@ Use this map to find the documentation for the part of Udodi you want to learn o
 | **Udodi Store**     | Manage shared, reactive, namespaced, and persistent application state                                                        |
 | **Query Pool**      | Manage asynchronous data and mutations with caching, dependencies, invalidation, cancellation, and optional worker execution |
 | **Overlay**         | Build modals, dialogs, and layered UI with managed lifecycles, stacking, focus handling, and interaction behavior            |
+| **Udodi Select**    | Build searchable single- and multiple-selection controls with form integration and anchored popups                         |
 | **Advanced**        | Explore Udodi's architecture, CSS scoping, performance, and advanced runtime behavior                                        |
 | **API Reference**   | Find precise documentation for the public API                                                                                |
 | **Contributing**    | Learn how to develop, test, and contribute to Udodi itself                                                                   |
@@ -282,6 +303,7 @@ Use the guide below to jump directly to the part of Udodi that matches what you 
 | **Build a UI with templates and directives** | [Templates and Directives](./templates/README.md)                                                |
 | **Reference a DOM element from a component** | [`@ref`](./templates/ref.md)                                                            |
 | **Build and validate forms**                 | [Forms Overview](./forms/index.md)                                                   |
+| **Add a searchable select control**          | [Udodi Select](./udodi-select/index.md)                                              |
 | **Manage shared application state**          | [Udodi Store](./store/README.md)                                                                 |
 | **Manage asynchronous data and mutations**   | [Query Pool](./query-pool/README.md)                                                             |
 | **Build modals, dialogs, and layered UI**    | [Overlay](./overlay/README.md)                                                                   |

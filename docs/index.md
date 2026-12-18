@@ -344,6 +344,111 @@ const router = createRouter({
 			</div>
 		</div>
 	</section>
+	<section class="select-section">
+		<div class="section-heading">
+			<h2>A richer way to choose, built for Udodi.</h2>
+			<p>
+				Search, compare, and select with a control built around Udodi components, bindings, and forms.
+				The experience feels familiar from the first keystroke through submission.
+			</p>
+		</div>
+		<div class="select-showcase">
+			<div class="select-details">
+				<div class="router-highlight-list">
+					<div class="router-highlight">
+						<span class="router-highlight-icon" aria-hidden="true">
+<svg viewBox="0 0 24 24">
+	<circle cx="10.8" cy="10.8" r="6.8" />
+	<path d="m16 16 5 5M8 10.8h5.6M10.8 8v5.6" />
+</svg>
+						</span>
+						<div>
+							<h3>Find the right option faster</h3>
+							<p>Search labels and descriptions as you type. Add imagery and supporting details to make long lists easier to scan.</p>
+						</div>
+					</div>
+					<div class="router-highlight">
+						<span class="router-highlight-icon" aria-hidden="true">
+<svg viewBox="0 0 24 24">
+	<path d="M12 3v18M3 12h18" />
+	<circle cx="12" cy="12" r="9" />
+</svg>
+						</span>
+						<div>
+							<h3>You control the state</h3>
+							<p>Keep the selected value in your own component with <code>bindProp()</code> and <code>onChange</code>, or let the Udodi select manage it. Single and multiple selection share the same API.</p>
+						</div>
+					</div>
+					<div class="router-highlight">
+						<span class="router-highlight-icon" aria-hidden="true">
+<svg viewBox="0 0 24 24" fill="currentColor">
+    <path d="M5 2.5v18l5.2-5.1 3.2 6.1 2.2-1.1-3.2-6.1H20L5 2.5Z"/>
+</svg>
+						</span>
+						<div>
+							<h3>Ready for keyboard and screen reader users</h3>
+							<p>Arrow-key navigation, clear focus states, and accessible combobox semantics are built in. Use <code>popupClass</code> and <code>renderValue</code> to make the control fit your interface.</p>
+						</div>
+					</div>
+					<div class="router-highlight">
+						<span class="router-highlight-icon" aria-hidden="true">
+<svg viewBox="0 0 24 24">
+	<rect x="4" y="5" width="16" height="14" rx="2" />
+	<path d="M8 9h8M8 13h5M8 16h8" />
+</svg>
+						</span>
+						<div>
+							<h3>Native Udodi Forms integration</h3>
+							<p>Integrate seamlessly with Udodi Forms to handle validation, field resets, and form submission. Selected values are automatically included in standard <code>FormData</code>, so you can process submissions without additional state management or custom serialization.</p>
+						</div>
+					</div>
+				</div>
+				<div class="router-showcase-footer">
+					<a class="router-explore-button" href="/udodi-select/">Explore Udodi Select →</a>
+				</div>
+			</div>
+			<div class="tab-visual select-code" role="region" aria-label="Udodi Select searchable country example">
+
+```js
+import { bindProp, createComponent, html } from "udodi";
+import { UdodiSelect } from "udodi-select";
+
+const CountryPicker = createComponent({
+  state() {
+    return {
+      countries: [
+        { value: "ng", label: "Nigeria", description: "West Africa" },
+        { value: "gh", label: "Ghana", description: "West Africa" },
+        { value: "ke", label: "Kenya", description: "East Africa" },
+      ],
+      country: "",
+    };
+  },
+
+  methods: {
+    chooseCountry(value) {
+      this.country = value;
+    },
+  },
+
+  template: (ctx) => html`
+    <span>Country</span>
+    ${UdodiSelect({
+      id: "country-picker",
+      ariaLabel: "Country",
+      options: bindProp(() => ctx.countries),
+      value: bindProp(() => ctx.country),
+      searchable: true,
+      popupClass: "country-picker-menu",
+      onChange: ctx.chooseCountry,
+    })}
+  `,
+});
+```
+
+</div>
+		</div>
+	</section>
 	<section class="journey">
 		<div class="section-heading">
 			<h2>Start with the essentials.</h2>
@@ -631,6 +736,9 @@ const router = createRouter({
 				<h3>Official Libraries</h3>
 				<a href="/udodi-router/">
 					Udodi Router <span class="new-indicator">New</span>
+				</a>
+				<a href="/udodi-select/">
+					Udodi Select <span class="new-indicator">New</span>
 				</a>
 				<a href="https://marketplace.visualstudio.com/items?itemName=udodi-js.udodi">
 					Udodi VS Code <span class="new-indicator">New</span>
