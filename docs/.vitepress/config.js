@@ -300,6 +300,7 @@ export default defineConfig({
 		nav: [
 			{ text: "Guide", link: "/" },
 			{ text: "Udodi Router", link: "/udodi-router/" },
+			{ text: "Udodi Select", link: "/udodi-select/" },
 			{
 				text: "VS Code",
 				link: "https://marketplace.visualstudio.com/items?itemName=udodi-js.udodi",
@@ -438,6 +439,20 @@ export default defineConfig({
 					{ text: "Analytics and Scripts", link: "/udodi-router/analytics-and-scripts" },
 					{ text: "Server-Side SEO", link: "/udodi-router/server-side-seo" },
 					{ text: "Troubleshooting", link: "/udodi-router/troubleshooting" },
+				],
+			},
+			{
+				text: "Udodi Select",
+				items: [
+					{ text: "Overview", link: "/udodi-select/" },
+					{ text: "Getting Started", link: "/udodi-select/getting-started" },
+					{ text: "Options and Values", link: "/udodi-select/options-and-values" },
+					{ text: "Udodi Forms", link: "/udodi-select/forms" },
+					{ text: "Popup Placement", link: "/udodi-select/popup-placement" },
+					{ text: "Styling", link: "/udodi-select/styling" },
+					{ text: "Accessibility and Keyboard", link: "/udodi-select/accessibility" },
+					{ text: "API Reference", link: "/udodi-select/api" },
+					{ text: "Troubleshooting", link: "/udodi-select/troubleshooting" },
 				],
 			},
 		],
