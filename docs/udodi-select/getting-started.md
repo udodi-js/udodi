@@ -11,6 +11,11 @@ This guide installs Udodi Select, creates a component with a controlled value, a
 
 ::: code-group
 
+```html [CDN]
+<script src="https://cdn.jsdelivr.net/npm/udodi@1.2.0/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/udodi-select@1.0.2/dist/udodi-select.global.js"></script>
+```
+
 ```sh [npm]
 npm install udodi udodi-select
 ```
@@ -30,6 +35,15 @@ bun add udodi udodi-select
 :::
 
 Udodi is a peer dependency, so your application should declare both packages. Use Udodi 1.2.0 or a compatible newer 1.x release when you need Udodi Forms integration.
+
+For the CDN build, load Udodi before Udodi Select. The browser globals are:
+
+```js
+const { UdodiSelect } = window.UdodiSelect;
+const { bindProp, createComponent, html, render } = window.Udodi;
+```
+
+The rest of this guide uses imports for package-manager installations. When using CDN globals, omit those imports and use `window.UdodiSelect` and `window.Udodi` APIs from the browser setup shown below.
 
 ## Add the mount point
 
