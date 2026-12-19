@@ -25,6 +25,11 @@ Install Udodi and Udodi Select in your application:
 
 ::: code-group
 
+```html [CDN]
+<script src="https://cdn.jsdelivr.net/npm/udodi@1.2.0/dist/index.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/udodi-select@1.0.2/dist/udodi-select.global.js"></script>
+```
+
 ```sh [npm]
 npm install udodi udodi-select
 ```
@@ -44,6 +49,8 @@ bun add udodi udodi-select
 :::
 
 Udodi is a peer dependency. Use Udodi **1.2.0 or a compatible newer 1.x release**; Forms integration uses the public `registerFormField()` API introduced in 1.2.0.
+
+When using the CDN build, load Udodi before Udodi Select. Udodi is available as `window.Udodi`, and Udodi Select is available as `window.UdodiSelect`.
 
 ## A small example
 
