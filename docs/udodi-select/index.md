@@ -27,7 +27,7 @@ Install Udodi and Udodi Select in your application:
 
 ```html [CDN]
 <script src="https://cdn.jsdelivr.net/npm/udodi@1.2.0/dist/index.global.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/udodi-select@1.0.2/dist/udodi-select.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/udodi-select@1.0.3/dist/udodi-select.global.js"></script>
 ```
 
 ```sh [npm]
